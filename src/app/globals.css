@@ -1,0 +1,80 @@
+:root {
+  --background: #090514;
+  --foreground: #f0ecfa;
+  --neon-purple: #bd00ff;
+  --neon-pink: #ff007a;
+  --neon-cyan: #00f0ff;
+  --neon-blue: #0066ff;
+  --glass-bg: rgba(9, 5, 20, 0.45);
+  --glass-bg-hover: rgba(9, 5, 20, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  user-select: none;
+}
+
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  position: relative;
+}
+
+main {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* Glassmorphism utility classes */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass:hover {
+  background: var(--glass-bg-hover);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Glow effects */
+.glow-purple {
+  text-shadow: 0 0 10px var(--neon-purple), 0 0 20px rgba(189, 0, 255, 0.3);
+}
+
+.glow-cyan {
+  text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px rgba(0, 240, 255, 0.3);
+}
+
+.glow-pink {
+  text-shadow: 0 0 10px var(--neon-pink), 0 0 20px rgba(255, 0, 122, 0.3);
+}
+
+.glow-btn-cyan {
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+}
+.glow-btn-cyan:hover {
+  box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
+  background: var(--neon-cyan);
+  color: #000;
+}
