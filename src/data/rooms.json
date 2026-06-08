@@ -1,0 +1,13 @@
+[
+  {
+    "id": "lobby",
+    "title": "LOBBY SQUARE",
+    "description": "아바타 공용 로비 광장입니다. 여기서 사람들과 대화하고 공연 무대를 개설해 보세요!",
+    "theme": "Lobby",
+    "videoUrl": "",
+    "hostId": "system",
+    "hostName": "SYSTEM",
+    "status": "active",
+    "createdAt": "2026-06-08T07:45:34.495Z"
+  }
+]

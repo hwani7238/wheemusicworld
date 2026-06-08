@@ -13,6 +13,8 @@ interface AvatarProps {
   rotationY?: number;
   chatMessage?: string | null;
   danceState?: number;
+  userId?: string;
+  onClickAvatar?: (userId: string, name: string) => void;
 }
 
 export default function Avatar({
@@ -23,6 +25,8 @@ export default function Avatar({
   rotationY = 0,
   chatMessage,
   danceState = 0,
+  userId = "",
+  onClickAvatar,
 }: AvatarProps) {
   const headRef = useRef<THREE.Group>(null);
   const bodyRef = useRef<THREE.Mesh>(null);
@@ -132,7 +136,24 @@ export default function Avatar({
   });
 
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group
+      position={position}
+      rotation={[0, rotationY, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (onClickAvatar && userId) {
+          onClickAvatar(userId, name);
+        }
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={(e) => {
+        e.stopPropagation();
+        document.body.style.cursor = "default";
+      }}
+    >
       {/* 실시간 채팅 말풍선 (메시지가 있을 때만 노출, 높이를 2.8로 높여 닉네임과 겹침 방지) */}
       {chatMessage && (
         <Html position={[0, 2.8, 0]} center distanceFactor={8} zIndexRange={[120, 0]}>

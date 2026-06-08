@@ -13,6 +13,7 @@ import { useKeyboard } from "@/hooks/useKeyboard";
 
 interface Player {
   id: string;
+  userId?: string;
   name: string;
   color: string;
   position: { x: number; y: number; z: number };
@@ -34,6 +35,9 @@ interface SceneProps {
   onPortalTrigger: (targetRoom: string) => void;
   localDanceState: number;
   setLocalDanceState: (val: number) => void;
+  showEnded?: boolean;
+  liveVideoElement?: HTMLVideoElement | null;
+  onClickAvatar?: (userId: string, name: string) => void;
 }
 
 const PORTAL_SPOTS: Record<string, { targetRoom: string; x: number; z: number }[]> = {
@@ -285,6 +289,9 @@ export default function Scene({
   onPortalTrigger,
   localDanceState,
   setLocalDanceState,
+  showEnded = false,
+  liveVideoElement = null,
+  onClickAvatar,
 }: SceneProps) {
   interface JumpEffect {
     id: number;
@@ -440,7 +447,7 @@ export default function Scene({
           {/* 2) Sahara 무대 씬 (밤 / EDM 사막) */}
           {currentRoom === "Sahara" && (
             <>
-              <Stage position={[0, 0, -3]} videoUrl={videoUrl} isPlaying={isPlaying} volume={volume} />
+              <Stage position={[0, 0, -3]} videoUrl={videoUrl} isPlaying={isPlaying} volume={volume} showEnded={showEnded} liveVideoElement={liveVideoElement} />
               <Portal position={[0, 0, 8]} color="#bd00ff" label="RETURN TO LOBBY" targetRoom="Lobby" />
               <BackgroundMountain position={[-15, 0, -15]} scale={[8, 12, 8]} color="#170617" />
               <BackgroundMountain position={[15, 0, -18]} scale={[10, 15, 10]} color="#1a071f" />
@@ -450,7 +457,7 @@ export default function Scene({
           {/* 3) Outdoor 무대 씬 (낮 / 야외공원 록 콘서트) */}
           {currentRoom === "Outdoor" && (
             <>
-              <Stage position={[0, 0, -3]} videoUrl={videoUrl} isPlaying={isPlaying} volume={volume} />
+              <Stage position={[0, 0, -3]} videoUrl={videoUrl} isPlaying={isPlaying} volume={volume} showEnded={showEnded} liveVideoElement={liveVideoElement} />
               <Portal position={[0, 0, 8]} color="#0077ff" label="RETURN TO LOBBY" targetRoom="Lobby" />
               
               {/* 공원 록 무대 외곽 복셀 나무 배치 */}
@@ -471,7 +478,7 @@ export default function Scene({
           {/* 4) Oasis 무대 씬 (밤 / 트로피컬 네온 라운지) */}
           {currentRoom === "Oasis" && (
             <>
-              <Stage position={[0, 0, -3]} videoUrl={videoUrl} isPlaying={isPlaying} volume={volume} />
+              <Stage position={[0, 0, -3]} videoUrl={videoUrl} isPlaying={isPlaying} volume={volume} showEnded={showEnded} liveVideoElement={liveVideoElement} />
               <Portal position={[0, 0, 8]} color="#00ff66" label="RETURN TO LOBBY" targetRoom="Lobby" />
               <DecoPalmTree position={[-8, 0, -2]} />
               <DecoPalmTree position={[8, 0, -2]} />
@@ -510,6 +517,8 @@ export default function Scene({
                 rotationY={p.rotation}
                 chatMessage={p.chatMessage}
                 danceState={p.danceState || 0}
+                userId={p.userId}
+                onClickAvatar={onClickAvatar}
               />
             );
           })}

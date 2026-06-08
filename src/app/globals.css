@@ -78,3 +78,29 @@ main {
   background: var(--neon-cyan);
   color: #000;
 }
+
+/* REC blink & pulse animations */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes pulse-pink {
+  0% {
+    box-shadow: 0 0 8px rgba(255, 0, 122, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 0, 122, 0.8);
+  }
+  100% {
+    box-shadow: 0 0 8px rgba(255, 0, 122, 0.4);
+  }
+}
+
+.blink-anim {
+  animation: blink 1s infinite;
+}
+
+.pulse-pink-anim {
+  animation: pulse-pink 1.5s infinite;
+}

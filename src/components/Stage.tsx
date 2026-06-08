@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useVideoTexture } from "@react-three/drei";
+import { useVideoTexture, Text } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 
 interface StageProps {
@@ -9,9 +9,18 @@ interface StageProps {
   videoUrl: string;
   isPlaying: boolean;
   volume: number;
+  showEnded?: boolean;
+  liveVideoElement?: HTMLVideoElement | null;
 }
 
-export default function Stage({ position, videoUrl, isPlaying, volume }: StageProps) {
+export default function Stage({
+  position,
+  videoUrl,
+  isPlaying,
+  volume,
+  showEnded = false,
+  liveVideoElement = null,
+}: StageProps) {
   // Drei의 useVideoTexture를 사용해 텍스처를 안전하게 상시 로딩합니다.
   const texture = useVideoTexture(videoUrl, {
     unsuspend: "loadedmetadata",
@@ -26,6 +35,11 @@ export default function Stage({ position, videoUrl, isPlaying, volume }: StagePr
     if (!texture || !texture.image) return;
     const video = texture.image as HTMLVideoElement;
 
+    if (showEnded) {
+      video.pause();
+      return;
+    }
+
     if (isPlaying) {
       video.play().catch((err) => {
         console.warn("Video playback was interrupted or failed", err);
@@ -33,7 +47,7 @@ export default function Stage({ position, videoUrl, isPlaying, volume }: StagePr
     } else {
       video.pause();
     }
-  }, [texture, isPlaying]);
+  }, [texture, isPlaying, showEnded]);
 
   // 비디오 볼륨 제어
   useEffect(() => {
@@ -69,39 +83,74 @@ export default function Stage({ position, videoUrl, isPlaying, volume }: StagePr
         <meshStandardMaterial color="#1c1c28" roughness={0.5} />
       </mesh>
 
-      {/* 4. 실제 비디오 스크린 (동적 재바인딩 에러를 막기 위해 상시 texture 매핑) */}
+      {/* 4. 실제 비디오 스크린 (라이브 비디오가 넘어오면 WebRTC 텍스처로 매핑) */}
       <mesh position={[0, 2.5, -2.39]}>
         <planeGeometry args={[8, 3]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
+        {liveVideoElement ? (
+          <meshBasicMaterial toneMapped={false}>
+            <videoTexture attach="map" args={[liveVideoElement]} />
+          </meshBasicMaterial>
+        ) : (
+          <meshBasicMaterial map={texture} toneMapped={false} />
+        )}
       </mesh>
 
-      {/* 5. 비디오 미재생 시 스크린을 덮어 가리는 블랙 오버레이 판 및 로고 심볼 */}
-      {(!texture || !isPlaying) && (
+      {/* 5. 비디오 미재생 혹은 공연 종료 시 스크린을 덮어 가리는 블랙 오버레이 판 및 로고/문구 */}
+      {(!texture || !isPlaying || showEnded) && (
         <group position={[0, 0, 0]}>
           {/* 가림막 블랙 메쉬 */}
           <mesh position={[0, 2.5, -2.38]}>
             <planeGeometry args={[8.02, 3.02]} />
-            <meshBasicMaterial color="#000000" />
+            <meshBasicMaterial color="#06030c" />
           </mesh>
 
-          {/* 로고 장식 */}
-          <group position={[0, 2.5, -2.35]}>
-            {/* 네온 사이안 원 */}
-            <mesh>
-              <ringGeometry args={[0.8, 0.83, 32]} />
-              <meshBasicMaterial color="#00f0ff" toneMapped={false} />
-            </mesh>
-            {/* 네온 마젠타 안쪽 마름모 */}
-            <mesh rotation={[0, 0, Math.PI / 4]}>
-              <boxGeometry args={[0.5, 0.5, 0.01]} />
-              <meshBasicMaterial color="#ff007a" toneMapped={false} />
-            </mesh>
-            {/* 하단 네온 퍼플 장식 바 */}
-            <mesh position={[0, -0.9, 0]}>
-              <planeGeometry args={[2, 0.08]} />
-              <meshBasicMaterial color="#bd00ff" toneMapped={false} />
-            </mesh>
-          </group>
+          {showEnded ? (
+            // 공연 종료(애프터 파티) 힙한 네온 텍스트
+            <group position={[0, 2.5, -2.35]}>
+              <Text
+                fontSize={0.35}
+                color="#bd00ff"
+                anchorX="center"
+                anchorY="middle"
+                maxWidth={7}
+                textAlign="center"
+                font="https://fonts.gstatic.com/s/orbitron/v25/y9t5GD452gOExcgqV1Q.woff"
+              >
+                CONCERT FINISHED
+              </Text>
+              <Text
+                position={[0, -0.4, 0]}
+                fontSize={0.25}
+                color="#00f0ff"
+                anchorX="center"
+                anchorY="middle"
+                maxWidth={7}
+                textAlign="center"
+                font="https://fonts.gstatic.com/s/orbitron/v25/y9t5GD452gOExcgqV1Q.woff"
+              >
+                AFTER PARTY LIVE NOW 🕺✨
+              </Text>
+            </group>
+          ) : (
+            // 일반 대기 상태 로고 장식
+            <group position={[0, 2.5, -2.35]}>
+              {/* 네온 사이안 원 */}
+              <mesh>
+                <ringGeometry args={[0.8, 0.83, 32]} />
+                <meshBasicMaterial color="#00f0ff" toneMapped={false} />
+              </mesh>
+              {/* 네온 마젠타 안쪽 마름모 */}
+              <mesh rotation={[0, 0, Math.PI / 4]}>
+                <boxGeometry args={[0.5, 0.5, 0.01]} />
+                <meshBasicMaterial color="#ff007a" toneMapped={false} />
+              </mesh>
+              {/* 하단 네온 퍼플 장식 바 */}
+              <mesh position={[0, -0.9, 0]}>
+                <planeGeometry args={[2, 0.08]} />
+                <meshBasicMaterial color="#bd00ff" toneMapped={false} />
+              </mesh>
+            </group>
+          )}
         </group>
       )}
 
