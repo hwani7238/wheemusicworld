@@ -398,6 +398,12 @@ export default function PartyPage() {
     const uProfile = userProfile;
     if (isLoading || !uProfile || !rInfo) return;
 
+    if (process.env.NEXT_PUBLIC_DISABLE_LIVEKIT === "true") {
+      console.log("LiveKit connection skipped: NEXT_PUBLIC_DISABLE_LIVEKIT is enabled.");
+      setLivekitError("DISABLED");
+      return;
+    }
+
     let activeRoom: any = null;
 
     async function connectLiveKit(roomId: string, nickname: string) {
@@ -454,6 +460,7 @@ export default function PartyPage() {
 
         await room.connect(livekitUrl, tokenData.token);
         console.log("Connected to LiveKit Room:", room.name);
+        setLivekitError(null);
 
         // 이미 퍼블리시 중인 다른 참가자의 비디오 트랙 수집
         room.remoteParticipants.forEach((participant) => {
@@ -486,6 +493,10 @@ export default function PartyPage() {
   // 웹캠 & 마이크 송출 토글 핸들러
   const toggleCamera = async () => {
     const room = livekitRoomRef.current;
+    if (livekitError === "DISABLED") {
+      alert("현재 LiveKit 기능이 비활성화되어 있어 실시간 웹캠 송출을 시작할 수 없습니다.\n캠 송출을 사용하려면 .env.local 파일에서 NEXT_PUBLIC_DISABLE_LIVEKIT=true 설정을 제거해 주세요.");
+      return;
+    }
     if (!room || livekitError || room.state !== "connected") {
       alert("LiveKit 클라우드가 오프라인이므로 실시간 웹캠 송출을 시작할 수 없습니다.\n로컬 LiveKit 서버 기동 여부 혹은 .env.local 설정을 점검해 주세요.");
       return;
@@ -526,6 +537,10 @@ export default function PartyPage() {
   // 화면 공유 송출 토글 핸들러
   const toggleScreenShare = async () => {
     const room = livekitRoomRef.current;
+    if (livekitError === "DISABLED") {
+      alert("현재 LiveKit 기능이 비활성화되어 있어 실시간 화면 공유 송출을 시작할 수 없습니다.\n화면 공유를 사용하려면 .env.local 파일에서 NEXT_PUBLIC_DISABLE_LIVEKIT=true 설정을 제거해 주세요.");
+      return;
+    }
     if (!room || livekitError || room.state !== "connected") {
       alert("LiveKit 클라우드가 오프라인이므로 실시간 화면 공유 송출을 시작할 수 없습니다.\n로컬 LiveKit 서버 기동 여부 혹은 .env.local 설정을 점검해 주세요.");
       return;
@@ -942,7 +957,7 @@ export default function PartyPage() {
   return (
     <main style={{ width: "100vw", height: "100vh", position: "relative", overflow: "hidden" }}>
       {/* LiveKit 연결 실패 경고 배너 */}
-      {livekitError && (
+      {livekitError && livekitError !== "DISABLED" && (
         <div
           className="glass"
           style={{
@@ -1066,8 +1081,16 @@ export default function PartyPage() {
               width: "6px",
               height: "6px",
               borderRadius: "50%",
-              backgroundColor: livekitError ? "var(--neon-pink)" : "var(--neon-cyan)",
-              boxShadow: livekitError ? "0 0 6px var(--neon-pink)" : "0 0 6px var(--neon-cyan)",
+              backgroundColor: livekitError === "DISABLED"
+                ? "rgba(128, 128, 128, 0.8)"
+                : livekitError
+                  ? "var(--neon-pink)"
+                  : "var(--neon-cyan)",
+              boxShadow: livekitError === "DISABLED"
+                ? "0 0 6px rgba(128, 128, 128, 0.5)"
+                : livekitError
+                  ? "0 0 6px var(--neon-pink)"
+                  : "0 0 6px var(--neon-cyan)",
               marginLeft: "12px",
             }}
           />
@@ -1075,13 +1098,21 @@ export default function PartyPage() {
             style={{
               fontSize: "11px",
               fontWeight: "bold",
-              color: livekitError ? "var(--neon-pink)" : "var(--neon-cyan)",
+              color: livekitError === "DISABLED"
+                ? "#888"
+                : livekitError
+                  ? "var(--neon-pink)"
+                  : "var(--neon-cyan)",
               letterSpacing: "1px",
               textTransform: "uppercase",
               opacity: 0.8,
             }}
           >
-            {livekitError ? "LIVEKIT: OFFLINE" : "LIVEKIT: CONNECTED"}
+            {livekitError === "DISABLED"
+              ? "LIVEKIT: DISABLED"
+              : livekitError
+                ? "LIVEKIT: OFFLINE"
+                : "LIVEKIT: CONNECTED"}
           </span>
 
           {/* 호스트 전용 공연 종료 버튼 또는 일반 퇴장 버튼 */}
